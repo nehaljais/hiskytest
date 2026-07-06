@@ -1,5 +1,3 @@
-using System;
-
 namespace practice.Middleware
 {
  public static class ExtensionClasses

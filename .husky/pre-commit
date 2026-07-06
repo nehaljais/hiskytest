@@ -1,5 +1,5 @@
 #!/bin/sh
-# .NET Git hook to run dotnet-format and fix all lint issues before commit.
+# .NET Git hook to run dotnet format and fix all lint issues before commit.
 # Enable with: git config core.hooksPath .husky
 
 echo "?? Running dotnet format to fix all lint issues..."
@@ -9,25 +9,9 @@ if ! command -v dotnet &>/dev/null; then
   exit 1
 fi
 
-# Restore repo tools if tool manifest exists
-if [ -f "./.config/dotnet-tools.json" ]; then
-  dotnet tool restore >/dev/null 2>&1
-fi
-
-# Try repo-local tool first, then fall back to global
-if dotnet tool run dotnet-format --version >/dev/null 2>&1; then
-  echo "?? Using repo-local dotnet-format"
-  dotnet tool run dotnet-format --fix-analyzers
-elif command -v dotnet-format &>/dev/null; then
-  echo "?? Using global dotnet-format"
-  dotnet-format --fix-analyzers
-else
-  echo "? dotnet-format not installed."
-  echo "Install it with one of these commands:"
-  echo "  Global:  dotnet tool install --global dotnet-format"
-  echo "  Repo:    dotnet new tool-manifest && dotnet tool install dotnet-format"
-  exit 1
-fi
+# Run dotnet format style (which applies IDE0005 and other fixes)
+echo "?? Running: dotnet format <project> style --severity warn"
+dotnet format practice.csproj style --severity warn
 
 if [ $? -ne 0 ]; then
   echo "? dotnet format failed to run"
