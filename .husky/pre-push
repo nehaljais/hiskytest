@@ -1,0 +1,52 @@
+#!/bin/sh
+# .NET Git hook to run dotnet format and fix all lint issues before push.
+# Enable with: git config core.hooksPath .husky
+
+echo "?? Running dotnet format before push to fix all lint issues..."
+
+if ! command -v dotnet &>/dev/null; then
+  echo "? dotnet not found in PATH. Cannot run formatter."
+  exit 1
+fi
+
+# Run dotnet format whitespace (fixes extra blank lines and indentation)
+echo "?? Running: dotnet format <project> whitespace"
+dotnet format practice.csproj whitespace
+
+if [ $? -ne 0 ]; then
+  echo "??  dotnet format whitespace warning (continuing...)"
+fi
+
+# Run dotnet format style (fixes code style and IDE violations)
+echo "?? Running: dotnet format <project> style --severity warn"
+dotnet format practice.csproj style --severity warn
+
+if [ $? -ne 0 ]; then
+  echo "??  dotnet format style warning (continuing...)"
+fi
+
+# Run dotnet format analyzers (fixes 3rd party analyzers and SonarQube-level issues)
+echo "?? Running: dotnet format <project> analyzers --severity warn"
+dotnet format practice.csproj analyzers --severity warn
+
+if [ $? -ne 0 ]; then
+  echo "??  dotnet format analyzers warning (continuing...)"
+fi
+
+echo "? All lint fixes applied successfully"
+
+# Stage all auto-fixed files
+echo "?? Staging auto-fixed files..."
+git add -A
+
+# Verify no remaining issues
+echo "?? Verifying no remaining lint issues before push..."
+dotnet format practice.csproj --verify-no-changes
+
+if [ $? -ne 0 ]; then
+  echo "? Lint verification failed. Push blocked due to remaining lint issues."
+  exit 1
+fi
+
+echo "??  Pre-push hook completed. All checks passed. Ready to push."
+exit 0
