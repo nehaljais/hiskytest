@@ -1,0 +1,21 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "Running lint fixers..."
+npm run lint:fix || { echo "lint:fix failed"; exit 1; }
+
+echo "Staging autofixed files..."
+git add -A
+
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')"
+echo "Current branch: $branch"
+
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo "On protected branch ($branch) — verifying lint with no remaining changes..."
+  npm run lint:check || { echo "Lint check failed. Commit blocked on $branch."; exit 1; }
+else
+  echo "Not on protected branch — verifying lint (will only warn on non-main branches)..."
+  npm run lint:check || echo "Lint check found issues (but commit allowed on non-main branch)."
+fi
+
+exit 0
