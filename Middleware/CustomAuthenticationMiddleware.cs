@@ -22,7 +22,7 @@
     {
         public static IApplicationBuilder UseCustomAuthenticationMiddleware(this IApplicationBuilder builder)
         {
-           
+
             return builder.UseMiddleware<CustomAuthenticationMiddleware>();
         }
     }

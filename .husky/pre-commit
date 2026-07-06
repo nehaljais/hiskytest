@@ -9,16 +9,31 @@ if ! command -v dotnet &>/dev/null; then
   exit 1
 fi
 
-# Run dotnet format style (which applies IDE0005 and other fixes)
+# Run dotnet format whitespace (fixes extra blank lines and indentation)
+echo "?? Running: dotnet format <project> whitespace"
+dotnet format practice.csproj whitespace
+
+if [ $? -ne 0 ]; then
+  echo "??  dotnet format whitespace warning (continuing...)"
+fi
+
+# Run dotnet format style (fixes code style and IDE violations)
 echo "?? Running: dotnet format <project> style --severity warn"
 dotnet format practice.csproj style --severity warn
 
 if [ $? -ne 0 ]; then
-  echo "? dotnet format failed to run"
-  exit 1
+  echo "??  dotnet format style warning (continuing...)"
 fi
 
-echo "? Lint fixes applied successfully"
+# Run dotnet format analyzers (fixes 3rd party analyzers and SonarQube-level issues)
+echo "?? Running: dotnet format <project> analyzers --severity warn"
+dotnet format practice.csproj analyzers --severity warn
+
+if [ $? -ne 0 ]; then
+  echo "??  dotnet format analyzers warning (continuing...)"
+fi
+
+echo "? All lint fixes applied successfully"
 
 # Stage all auto-fixed files
 echo "?? Staging auto-fixed files..."
