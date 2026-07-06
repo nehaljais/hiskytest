@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <None Include=".husky\pre-commit" />
+    <None Include=".husky\pre-push" />
   </ItemGroup>
 
   <ItemGroup>
