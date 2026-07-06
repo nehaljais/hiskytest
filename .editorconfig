@@ -11,6 +11,9 @@ dotnet_diagnostic.IDE0005.severity = warning
 dotnet_separate_import_directive_groups = false
 dotnet_sort_system_directives_first = true
 
+# Blank lines configuration
+dotnet_blank_lines_in_method_body = 1
+
 # Code style rules
 csharp_indent_case_contents = true
 csharp_indent_switch_labels = true
